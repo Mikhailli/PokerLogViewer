@@ -6,6 +6,8 @@ namespace PokerLogViewer.Services;
 
 internal class FileScannerService
 {
+    private FileSystemWatcher? _watcher;
+
     public event Action<PokerHand>? OnHandParsed;
     public event Action<int>? OnCompleted;
     public event Action<string>? OnError;
@@ -18,6 +20,38 @@ internal class FileScannerService
         };
 
         thread.Start();
+    }
+
+    public void StartWatching(string path)
+    {
+        _watcher = new FileSystemWatcher(path, "*.json")
+        {
+            IncludeSubdirectories = true
+        };
+
+        _watcher.Created += (s, e) =>
+        {
+            try
+            {
+                var json = File.ReadAllText(e.FullPath);
+                var hands = JsonSerializer.Deserialize<List<PokerHand>>(json);
+
+                if (hands is null)
+                {
+                    return;
+                }
+
+                foreach (var hand in hands)
+                {
+                    OnHandParsed?.Invoke(hand);
+                }
+            }
+            catch
+            {
+            }
+        };
+
+        _watcher.EnableRaisingEvents = true;
     }
 
     private void Scan(string path)
