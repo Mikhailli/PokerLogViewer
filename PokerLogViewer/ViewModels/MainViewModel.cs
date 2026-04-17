@@ -1,9 +1,8 @@
 ﻿using System.Collections.ObjectModel;
-using System.Windows;
 using System.Windows.Input;
 using PokerLogViewer.Models;
 using PokerLogViewer.Services;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using Application = System.Windows.Application;
 
 namespace PokerLogViewer.ViewModels;
 
@@ -13,6 +12,7 @@ internal class MainViewModel : BaseViewModel
     private string? _selectedTable;
     private string _status = "Готов";
     private string? _path;
+    private bool _isScanning;
 
     private readonly FileScannerService _scanner = new();
 
@@ -21,6 +21,17 @@ internal class MainViewModel : BaseViewModel
     public ObservableCollection<PokerHand> FilteredPokerHands { get; } = [];
 
     public ICommand StartCommand { get; }
+    public ICommand BrowseCommand { get; }
+
+    public MainViewModel()
+    {
+        StartCommand = new RelayCommand(StartScan, null);
+        BrowseCommand = new RelayCommand(Browse, null);
+
+        _scanner.OnHandParsed += OnHandParsed;
+        _scanner.OnCompleted += OnCompleted;
+        _scanner.OnError += OnError;
+    }
 
     public PokerHand? SelectedHand
     {
@@ -63,13 +74,14 @@ internal class MainViewModel : BaseViewModel
         }
     }
 
-    public MainViewModel()
+    public bool IsScanning
     {
-        StartCommand = new RelayCommand(StartScan, null);
-
-        _scanner.OnHandParsed += OnHandParsed;
-        _scanner.OnCompleted += OnCompleted;
-        _scanner.OnError += OnError;
+        get => _isScanning;
+        set
+        {
+            _isScanning = value;
+            OnPropertyChanged();
+        }
     }
 
     private void StartScan(object? obj)
@@ -81,6 +93,16 @@ internal class MainViewModel : BaseViewModel
         Status = "Сканирование...";
 
         _scanner.Start(Path);
+    }
+
+    private void Browse(object? obj)
+    {
+        using var dialog = new FolderBrowserDialog();
+
+        if (dialog.ShowDialog() == DialogResult.OK)
+        {
+            Path = dialog.SelectedPath;
+        }
     }
 
     private void OnHandParsed(PokerHand pokerHand)
