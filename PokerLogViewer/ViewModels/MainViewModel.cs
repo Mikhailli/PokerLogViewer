@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows.Input;
 using PokerLogViewer.Models;
 using PokerLogViewer.Services;
@@ -86,13 +87,21 @@ internal class MainViewModel : BaseViewModel
 
     private void StartScan(object? obj)
     {
+        if (string.IsNullOrWhiteSpace(Path) || Directory.Exists(Path) is false)
+        {
+            Status = "Укажите папку";
+            return;
+        }
+
         Tables.Clear();
         PokerHands.Clear();
         FilteredPokerHands.Clear();
 
+        IsScanning = true;
         Status = "Сканирование...";
 
         _scanner.Start(Path);
+        _scanner.StartWatching(Path);
     }
 
     private void Browse(object? obj)
