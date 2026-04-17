@@ -21,4 +21,6 @@
     <sys:String x:Key="StatusComplete">Complete ({0} files)</sys:String>
     <sys:String x:Key="StatusError">Error: {0}</sys:String>
     <sys:String x:Key="StatusNoFolder">Select a folder</sys:String>
+    <sys:String x:Key="NoTablesPlaceholder">📭 No tables available. Start scanning.</sys:String>
+    <sys:String x:Key="NoHandSelectedPlaceholder">👈 Select a hand from the list</sys:String>
 </ResourceDictionary>

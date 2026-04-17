@@ -1,27 +1,20 @@
 ﻿using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
 
 namespace PokerLogViewer.Converters;
 
-internal class InverseBooleanConverter : IValueConverter
+public class InverseCountToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is bool boolValue)
-        {
-            return boolValue is false;
-        }
-
-        return false;
+        if (value is int count && count == 0)
+            return Visibility.Visible;
+        return Visibility.Collapsed;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is bool boolValue)
-        {
-            return boolValue is false;
-        }
-
-        return false;
+        throw new NotImplementedException();
     }
 }

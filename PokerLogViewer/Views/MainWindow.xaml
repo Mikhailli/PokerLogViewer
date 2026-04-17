@@ -9,6 +9,17 @@
         <vm:MainViewModel/>
     </Window.DataContext>
 
+    <Window.Resources>
+        <Style x:Key="PlaceholderText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#999999"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
     <Grid Margin="10">
 
         <Grid.RowDefinitions>
@@ -80,10 +91,18 @@
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding Tables}"
                              SelectedItem="{Binding SelectedTable}"
-
+                             BorderThickness="0"
                              VirtualizingStackPanel.IsVirtualizing="True"
                              VirtualizingStackPanel.VirtualizationMode="Recycling"
-                             ScrollViewer.CanContentScroll="True"/>
+                             ScrollViewer.CanContentScroll="True"
+                             Visibility="{Binding Tables.Count, Converter={StaticResource CountToVisibilityConverter}}"/>
+
+                    <StackPanel Grid.Row="1" 
+                                Visibility="{Binding Tables.Count, Converter={StaticResource InverseCountToVisibilityConverter}}">
+                        <TextBlock Style="{StaticResource PlaceholderText}"
+                                   Text="{DynamicResource NoTablesPlaceholder}"
+                                   Margin="20"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -105,10 +124,18 @@
                              ItemsSource="{Binding FilteredPokerHands}"
                              SelectedItem="{Binding SelectedHand}"
                              DisplayMemberPath="HandID"
-
+                             BorderThickness="0"
                              VirtualizingStackPanel.IsVirtualizing="True"
                              VirtualizingStackPanel.VirtualizationMode="Recycling"
-                             ScrollViewer.CanContentScroll="True"/>
+                             ScrollViewer.CanContentScroll="True"
+                             Visibility="{Binding FilteredPokerHands.Count, Converter={StaticResource CountToVisibilityConverter}}"/>
+
+                    <StackPanel Grid.Row="1" 
+                                Visibility="{Binding FilteredPokerHands.Count, Converter={StaticResource InverseCountToVisibilityConverter}}">
+                        <TextBlock Style="{StaticResource PlaceholderText}"
+                                   Text="{Binding SelectedTable}"
+                                   Margin="20"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -128,26 +155,67 @@
                                Margin="10"/>
 
                     <ScrollViewer Grid.Row="1"
-                                  VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="10">
-
+                                  VerticalScrollBarVisibility="Auto"
+                                  Margin="15,0,15,0"
+                                  Visibility="{Binding SelectedHand, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel>
                             <TextBlock Text="{DynamicResource Players}"
-                                       FontWeight="SemiBold"/>
-                            <ItemsControl ItemsSource="{Binding SelectedHand.Players}"/>
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,5"/>
+                            <ItemsControl ItemsSource="{Binding SelectedHand.Players}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#F5F5F5" 
+                                                CornerRadius="4" 
+                                                Padding="8,5" 
+                                                Margin="0,2">
+                                            <TextBlock Text="{Binding}" FontSize="12"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
                             <TextBlock Text="{DynamicResource Winners}"
                                        FontWeight="SemiBold"
-                                       Margin="0,10,0,0"/>
-                            <ItemsControl ItemsSource="{Binding SelectedHand.Winners}"/>
+                                       Margin="0,15,0,5"/>
+                            <ItemsControl ItemsSource="{Binding SelectedHand.Winners}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#E8F5E9" 
+                                                CornerRadius="4" 
+                                                Padding="8,5" 
+                                                Margin="0,2">
+                                            <TextBlock Text="{Binding}" 
+                                                       FontSize="12"
+                                                       Foreground="#4CAF50"
+                                                       FontWeight="Bold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
                             <TextBlock Text="{DynamicResource WinAmount}"
                                        FontWeight="SemiBold"
-                                       Margin="0,10,0,0"/>
-                            <TextBlock Text="{Binding SelectedHand.WinAmount}"/>
-
+                                       Margin="0,15,0,5"/>
+                            <Border Background="#E3F2FD" 
+                                    CornerRadius="4" 
+                                    Padding="10" 
+                                    Margin="0,2">
+                                <TextBlock Text="{Binding SelectedHand.WinAmount, StringFormat={}{0:C}}" 
+                                           FontSize="16" 
+                                           FontWeight="Bold"
+                                           Foreground="#2196F3"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
+
+                    <StackPanel Grid.Row="1" 
+                                Visibility="{Binding SelectedHand, Converter={StaticResource InverseNullToVisibilityConverter}}">
+                        <TextBlock Style="{StaticResource PlaceholderText}"
+                                   Text="{DynamicResource NoHandSelectedPlaceholder}"
+                                   Margin="20"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 

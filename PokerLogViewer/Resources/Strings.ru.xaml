@@ -3,7 +3,7 @@
                     xmlns:sys="clr-namespace:System;assembly=netstandard">
 
     <sys:String x:Key="Title">Просмотр покерных логов</sys:String>
-    <sys:String x:Key="Tables">Таблицы</sys:String>
+    <sys:String x:Key="Tables">Столы</sys:String>
     <sys:String x:Key="Hands">Руки</sys:String>
     <sys:String x:Key="Details">Детали</sys:String>
 
@@ -21,4 +21,6 @@
     <sys:String x:Key="StatusComplete">Готово ({0} файлов)</sys:String>
     <sys:String x:Key="StatusError">Ошибка: {0}</sys:String>
     <sys:String x:Key="StatusNoFolder">Укажите папку</sys:String>
+    <sys:String x:Key="NoTablesPlaceholder">Нет доступных столов. Начните сканирование.</sys:String>
+    <sys:String x:Key="NoHandSelectedPlaceholder">Выберите раздачу из списка</sys:String>
 </ResourceDictionary>
