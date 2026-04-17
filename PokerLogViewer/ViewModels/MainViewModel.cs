@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using System.IO;
-using System.Windows.Input;
 using PokerLogViewer.Models;
 using PokerLogViewer.Services;
 using Application = System.Windows.Application;
@@ -21,13 +20,13 @@ internal class MainViewModel : BaseViewModel
     public ObservableCollection<PokerHand> PokerHands { get; } = [];
     public ObservableCollection<PokerHand> FilteredPokerHands { get; } = [];
 
-    public ICommand StartCommand { get; }
-    public ICommand BrowseCommand { get; }
+    public RelayCommand StartCommand { get; }
+    public RelayCommand BrowseCommand { get; }
 
     public MainViewModel()
     {
-        StartCommand = new RelayCommand(StartScan, null);
-        BrowseCommand = new RelayCommand(Browse, null);
+        StartCommand = new RelayCommand(StartScan, CanStartScan);
+        BrowseCommand = new RelayCommand(Browse, CanStartBrowse);
 
         _scanner.OnHandParsed += OnHandParsed;
         _scanner.OnCompleted += OnCompleted;
@@ -72,6 +71,7 @@ internal class MainViewModel : BaseViewModel
         {
             _path = value;
             OnPropertyChanged();
+            StartCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -82,6 +82,8 @@ internal class MainViewModel : BaseViewModel
         {
             _isScanning = value;
             OnPropertyChanged();
+            StartCommand.RaiseCanExecuteChanged();
+            BrowseCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -104,6 +106,13 @@ internal class MainViewModel : BaseViewModel
         _scanner.StartWatching(Path);
     }
 
+    private bool CanStartScan(object? obj)
+    {
+        return IsScanning is false &&
+               string.IsNullOrWhiteSpace(Path) is false &&
+               Directory.Exists(Path);
+    }
+
     private void Browse(object? obj)
     {
         using var dialog = new FolderBrowserDialog();
@@ -112,6 +121,11 @@ internal class MainViewModel : BaseViewModel
         {
             Path = dialog.SelectedPath;
         }
+    }
+
+    private bool CanStartBrowse(object? obj)
+    {
+        return IsScanning is false;
     }
 
     private void OnHandParsed(PokerHand pokerHand)
@@ -134,14 +148,16 @@ internal class MainViewModel : BaseViewModel
         {
             Status = $"Готово ({count} файлов)";
         });
+
+        IsScanning = false;
     }
 
     private void OnError(string message)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        /*Application.Current.Dispatcher.Invoke(() =>
         {
             Status = $"Ошибка: {message}";
-        });
+        });*/
     }
 
     private void FilterHands()

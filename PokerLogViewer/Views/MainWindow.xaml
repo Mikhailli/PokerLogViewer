@@ -23,8 +23,7 @@
         <StackPanel Orientation="Horizontal">
             <TextBox Width="400" Text="{Binding Path}" />
             <Button Content="Start" Command="{Binding StartCommand}" />
-            <Button Content="Start" Command="{Binding BrowseCommand}"
-                    IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBooleanConverter}}" />
+            <Button Content="Browse" Command="{Binding BrowseCommand}" />
         </StackPanel>
 
         <Grid Grid.Row="1">
