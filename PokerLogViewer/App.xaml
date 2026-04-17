@@ -4,31 +4,6 @@
              xmlns:local="clr-namespace:PokerLogViewer"
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
-
-    <Color x:Key="PrimaryColor">#2D89EF</Color>
-    <Color x:Key="BackgroundColor">#F5F6FA</Color>
-    <Color x:Key="CardColor">#FFFFFF</Color>
-
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
-    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
-    <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
-
-    <Style TargetType="Button">
-        <Setter Property="Margin" Value="5"/>
-        <Setter Property="Padding" Value="10,5"/>
-        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="BorderThickness" Value="0"/>
-    </Style>
-
-    <Style TargetType="TextBox">
-        <Setter Property="Margin" Value="5"/>
-        <Setter Property="Padding" Value="5"/>
-    </Style>
-
-    <Style TargetType="ListBox">
-        <Setter Property="Margin" Value="5"/>
-    </Style>
-
+         
     </Application.Resources>
 </Application>
