@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows;
 using PokerLogViewer.Models;
 using PokerLogViewer.Services;
 using Application = System.Windows.Application;
@@ -14,6 +15,7 @@ internal class MainViewModel : BaseViewModel
     private string? _path;
     private bool _isScanning;
     private string? _searchText;
+    private int _lastProcessedFilesCount;
 
     private readonly FileScannerService _scanner = new();
 
@@ -23,11 +25,15 @@ internal class MainViewModel : BaseViewModel
 
     public RelayCommand StartCommand { get; }
     public RelayCommand BrowseCommand { get; }
+    public RelayCommand SetRussianLanguageCommand { get; }
+    public RelayCommand SetEnglishLanguageCommand { get; }
 
     public MainViewModel()
     {
         StartCommand = new RelayCommand(StartScan, CanStartScan);
         BrowseCommand = new RelayCommand(Browse, CanStartBrowse);
+        SetRussianLanguageCommand = new RelayCommand(_ => SetLanguage("ru"), null);
+        SetEnglishLanguageCommand = new RelayCommand(_ => SetLanguage("en"), null);
 
         _scanner.OnHandParsed += OnHandParsed;
         _scanner.OnCompleted += OnCompleted;
@@ -99,20 +105,91 @@ internal class MainViewModel : BaseViewModel
         }
     }
 
+    public bool IsEnglishLanguage
+    {
+        get
+        {
+            var currentDict = Application.Current.Resources.MergedDictionaries.FirstOrDefault();
+            return currentDict?.Source?.OriginalString?.Contains("Strings.en.xaml") == true;
+        }
+        set
+        {
+            if (value == IsEnglishLanguage) return;
+
+            var newLang = value ? "en" : "ru";
+            SetLanguage(newLang);
+
+            OnPropertyChanged();
+        }
+    }
+
+    public void SetLanguage(string lang)
+    {
+        var dict = new ResourceDictionary
+        {
+            Source = lang switch
+            {
+                "en" => new Uri("Resources/Strings.en.xaml", UriKind.Relative),
+                "ru" => new Uri("Resources/Strings.ru.xaml", UriKind.Relative),
+                _ => new Uri("Resources/Strings.ru.xaml", UriKind.Relative),
+            }
+        };
+
+        Application.Current.Resources.MergedDictionaries.Clear();
+        Application.Current.Resources.MergedDictionaries.Add(dict);
+
+        UpdateStatusBasedOnState();
+    }
+
+    private string GetLocalizedString(string key, string defaultValue)
+    {
+        var resource = Application.Current.Resources[key];
+        return resource?.ToString() ?? defaultValue;
+    }
+
+    private void UpdateStatusBasedOnState()
+    {
+        if (_isScanning)
+        {
+            var scanningText = GetLocalizedString("StatusScanning", "Сканирование...");
+            Status = scanningText;
+        }
+        else if (_lastProcessedFilesCount > 0)
+        {
+            var completeText = GetLocalizedString("StatusComplete", "Готово ({0} файлов)");
+            Status = string.Format(completeText, _lastProcessedFilesCount);
+        }
+        else if (string.IsNullOrEmpty(Status) is false && Status.Contains("Ошибка"))
+        {
+            var errorText = GetLocalizedString("StatusError", "Ошибка");
+            if (Status.Contains("Ошибка:"))
+            {
+                var errorMessage = Status.Split(':').Last().Trim();
+                Status = $"{errorText}: {errorMessage}";
+            }
+        }
+        else
+        {
+            var readyText = GetLocalizedString("StatusReady", "Готов");
+            Status = readyText;
+        }
+    }
+
     private void StartScan(object? obj)
     {
         if (string.IsNullOrWhiteSpace(Path) || Directory.Exists(Path) is false)
         {
-            Status = "Укажите папку";
+            Status = GetLocalizedString("StatusNoFolder", "Укажите папку");
             return;
         }
 
         Tables.Clear();
         PokerHands.Clear();
         FilteredPokerHands.Clear();
+        _lastProcessedFilesCount = 0;
 
         IsScanning = true;
-        Status = "Сканирование...";
+        Status = (string)Application.Current.Resources["StatusScanning"];
 
         _scanner.Start(Path);
         _scanner.StartWatching(Path);
@@ -156,9 +233,12 @@ internal class MainViewModel : BaseViewModel
 
     private void OnCompleted(int count)
     {
+        _lastProcessedFilesCount = count;
+
         Application.Current.Dispatcher.Invoke(() =>
         {
-            Status = $"Готово ({count} файлов)";
+            var completeText = GetLocalizedString("StatusComplete", "Готово ({0} файлов)");
+            Status = string.Format(completeText, count);
         });
 
         IsScanning = false;
@@ -168,7 +248,8 @@ internal class MainViewModel : BaseViewModel
     {
         Application.Current.Dispatcher.Invoke(() =>
         {
-            Status = $"Ошибка: {message}";
+            Status = (string)Application.Current.Resources["StatusError"];
+
         });
     }
 
@@ -178,12 +259,12 @@ internal class MainViewModel : BaseViewModel
 
         IEnumerable<PokerHand> query = PokerHands;
 
-        if (!string.IsNullOrWhiteSpace(SelectedTable))
+        if (string.IsNullOrWhiteSpace(SelectedTable) is false)
         {
             query = query.Where(x => x.TableName == SelectedTable);
         }
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        if (string.IsNullOrWhiteSpace(SearchText) is false)
         {
             var search = SearchText.Trim();
 

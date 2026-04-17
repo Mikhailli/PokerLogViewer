@@ -1,0 +1,24 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=netstandard">
+
+    <sys:String x:Key="Title">Poker Log Viewer</sys:String>
+    <sys:String x:Key="Tables">Tables</sys:String>
+    <sys:String x:Key="Hands">Hands</sys:String>
+    <sys:String x:Key="Details">Details</sys:String>
+
+    <sys:String x:Key="Browse">Browse</sys:String>
+    <sys:String x:Key="Start">Start</sys:String>
+
+    <sys:String x:Key="SearchHint">Search by  HandID</sys:String>
+
+    <sys:String x:Key="Players">Players:</sys:String>
+    <sys:String x:Key="Winners">Winners:</sys:String>
+    <sys:String x:Key="WinAmount">Win Amount:</sys:String>
+    <sys:String x:Key="Language">Language</sys:String>
+    <sys:String x:Key="StatusReady">Ready</sys:String>
+    <sys:String x:Key="StatusScanning">Scanning...</sys:String>
+    <sys:String x:Key="StatusComplete">Complete ({0} files)</sys:String>
+    <sys:String x:Key="StatusError">Error: {0}</sys:String>
+    <sys:String x:Key="StatusNoFolder">Select a folder</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,24 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=netstandard">
+
+    <sys:String x:Key="Title">Просмотр покерных логов</sys:String>
+    <sys:String x:Key="Tables">Таблицы</sys:String>
+    <sys:String x:Key="Hands">Руки</sys:String>
+    <sys:String x:Key="Details">Детали</sys:String>
+
+    <sys:String x:Key="Browse">Обзор</sys:String>
+    <sys:String x:Key="Start">Старт</sys:String>
+
+    <sys:String x:Key="SearchHint">Поиск по HandID</sys:String>
+
+    <sys:String x:Key="Players">Игроки:</sys:String>
+    <sys:String x:Key="Winners">Победители:</sys:String>
+    <sys:String x:Key="WinAmount">Сумма выигрыша:</sys:String>
+    <sys:String x:Key="Language">Язык</sys:String>
+    <sys:String x:Key="StatusReady">Готов</sys:String>
+    <sys:String x:Key="StatusScanning">Сканирование...</sys:String>
+    <sys:String x:Key="StatusComplete">Готово ({0} файлов)</sys:String>
+    <sys:String x:Key="StatusError">Ошибка: {0}</sys:String>
+    <sys:String x:Key="StatusNoFolder">Укажите папку</sys:String>
+</ResourceDictionary>

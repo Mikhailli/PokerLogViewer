@@ -4,31 +4,140 @@
              xmlns:local="clr-namespace:PokerLogViewer"
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Strings.ru.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-    <Color x:Key="PrimaryColor">#2D89EF</Color>
-    <Color x:Key="BackgroundColor">#F5F6FA</Color>
-    <Color x:Key="CardColor">#FFFFFF</Color>
+            <Color x:Key="PrimaryColor">#2D89EF</Color>
+            <Color x:Key="BackgroundColor">#F5F6FA</Color>
+            <Color x:Key="CardColor">#FFFFFF</Color>
 
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
-    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
-    <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
+            <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+            <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
+            <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
 
-    <Style TargetType="Button">
-        <Setter Property="Margin" Value="5"/>
-        <Setter Property="Padding" Value="10,5"/>
-        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="BorderThickness" Value="0"/>
-    </Style>
+            <Style TargetType="Button">
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Padding" Value="10,5"/>
+                <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#1E6FD9"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
 
-    <Style TargetType="TextBox">
-        <Setter Property="Margin" Value="5"/>
-        <Setter Property="Padding" Value="5"/>
-    </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="Padding" Value="8,5"/>
+                <Setter Property="BorderBrush" Value="#CCCCCC"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="FontSize" Value="13"/>
+            </Style>
 
-    <Style TargetType="ListBox">
-        <Setter Property="Margin" Value="5"/>
-    </Style>
+            <Style TargetType="ListBox">
+                <Setter Property="Margin" Value="5"/>
+                <Setter Property="BorderBrush" Value="#CCCCCC"/>
+                <Setter Property="BorderThickness" Value="1"/>
+            </Style>
 
+            <Style TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="8,5"/>
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="LanguageToggleSwitch" TargetType="ToggleButton">
+                <Setter Property="Width" Value="120"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border Background="{StaticResource CardBrush}" 
+                        CornerRadius="15" 
+                        BorderBrush="#CCCCCC" 
+                        BorderThickness="1">
+                                <Grid>
+                                    <Rectangle x:Name="ToggleBackground" 
+                                   Fill="{StaticResource PrimaryBrush}" 
+                                   Opacity="0.3" 
+                                   RadiusY="13" 
+                                   RadiusX="13"/>
+
+                                    <Rectangle x:Name="ToggleThumb" 
+                                   Fill="{StaticResource PrimaryBrush}" 
+                                   Width="50" 
+                                   Height="26" 
+                                   RadiusY="13" 
+                                   RadiusX="13"
+                                   HorizontalAlignment="Left"
+                                   Margin="2">
+                                        <Rectangle.RenderTransform>
+                                            <TranslateTransform x:Name="ThumbTransform" X="0"/>
+                                        </Rectangle.RenderTransform>
+                                    </Rectangle>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0" 
+                                       Text="RU" 
+                                       HorizontalAlignment="Center" 
+                                       VerticalAlignment="Center"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Opacity="0.7"/>
+
+                                        <TextBlock Grid.Column="1" 
+                                       Text="EN" 
+                                       HorizontalAlignment="Center" 
+                                       VerticalAlignment="Center"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Opacity="0.7"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="ThumbTransform" 
+                                                     Storyboard.TargetProperty="X" 
+                                                     To="66" 
+                                                     Duration="0:0:0.1"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="ThumbTransform" 
+                                                     Storyboard.TargetProperty="X" 
+                                                     To="0" 
+                                                     Duration="0:0:0.1"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
