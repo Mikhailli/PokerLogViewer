@@ -1,0 +1,137 @@
+﻿using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using PokerLogViewer.Models;
+using PokerLogViewer.Services;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
+namespace PokerLogViewer.ViewModels;
+
+internal class MainViewModel : BaseViewModel
+{
+    private PokerHand? _selectedHand;
+    private string? _selectedTable;
+    private string _status = "Готов";
+    private string? _path;
+
+    private readonly FileScannerService _scanner = new();
+
+    public ObservableCollection<string> Tables { get; } = [];
+    public ObservableCollection<PokerHand> PokerHands { get; } = [];
+    public ObservableCollection<PokerHand> FilteredPokerHands { get; } = [];
+
+    public ICommand StartCommand { get; }
+
+    public PokerHand? SelectedHand
+    {
+        get => _selectedHand;
+        set
+        {
+            _selectedHand = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string? SelectedTable
+    {
+        get => _selectedTable;
+        set
+        {
+            _selectedTable = value;
+            OnPropertyChanged();
+            FilterHands();
+        }
+    }
+
+    public string Status
+    {
+        get => _status;
+        set
+        {
+            _status = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string? Path
+    {
+        get => _path;
+        set
+        {
+            _path = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public MainViewModel()
+    {
+        StartCommand = new RelayCommand(StartScan, null);
+
+        _scanner.OnHandParsed += OnHandParsed;
+        _scanner.OnCompleted += OnCompleted;
+        _scanner.OnError += OnError;
+    }
+
+    private void StartScan(object? obj)
+    {
+        Tables.Clear();
+        PokerHands.Clear();
+        FilteredPokerHands.Clear();
+
+        Status = "Сканирование...";
+
+        _scanner.Start(Path);
+    }
+
+    private void OnHandParsed(PokerHand pokerHand)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            PokerHands.Add(pokerHand);
+
+            if (!Tables.Contains(pokerHand.TableName))
+            {
+                Tables.Add(pokerHand.TableName);
+                SortTables();
+            }
+        });
+    }
+
+    private void OnCompleted(int count)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            Status = $"Готово ({count} файлов)";
+        });
+    }
+
+    private void OnError(string message)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            Status = $"Ошибка: {message}";
+        });
+    }
+
+    private void FilterHands()
+    {
+        FilteredPokerHands.Clear();
+
+        var filteredPokerHands = PokerHands.Where(pokerHand => pokerHand.TableName == SelectedTable);
+
+        foreach (var pokerHand in filteredPokerHands)
+        {
+            FilteredPokerHands.Add(pokerHand);
+        }
+    }
+
+    private void SortTables()
+    {
+        var sortedTables = Tables.OrderBy(x => x).ToList();
+        Tables.Clear();
+        foreach (var table in sortedTables)
+        {
+            Tables.Add(table);
+        }
+    }
+}
