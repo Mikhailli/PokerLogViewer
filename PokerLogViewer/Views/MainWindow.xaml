@@ -1,0 +1,51 @@
+﻿<Window x:Class="PokerLogViewer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PokerLogViewer.ViewModels"
+        Title="Poker Log Viewer" Height="500" Width="900">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal">
+            <TextBox Width="400" Text="{Binding Path}" />
+            <Button Content="Start" Command="{Binding StartCommand}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+
+            <ListBox ItemsSource="{Binding Tables}"
+                     SelectedItem="{Binding SelectedTable}" />
+
+            <ListBox Grid.Column="1"
+                     ItemsSource="{Binding FilteredPokerHands}"
+                     SelectedItem="{Binding SelectedHand}"
+                     DisplayMemberPath="HandID"/>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Players:"/>
+                <ItemsControl ItemsSource="{Binding SelectedHand.Players}"/>
+
+                <TextBlock Text="Winners:"/>
+                <ItemsControl ItemsSource="{Binding SelectedHand.Winners}"/>
+
+                <TextBlock Text="{Binding SelectedHand.WinAmount}"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="{Binding Status}" />
+    </Grid>
+</Window>
