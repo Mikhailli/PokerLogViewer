@@ -154,10 +154,10 @@ internal class MainViewModel : BaseViewModel
 
     private void OnError(string message)
     {
-        /*Application.Current.Dispatcher.Invoke(() =>
+        Application.Current.Dispatcher.Invoke(() =>
         {
             Status = $"Ошибка: {message}";
-        });*/
+        });
     }
 
     private void FilterHands()
