@@ -13,6 +13,7 @@ internal class MainViewModel : BaseViewModel
     private string _status = "Готов";
     private string? _path;
     private bool _isScanning;
+    private string? _searchText;
 
     private readonly FileScannerService _scanner = new();
 
@@ -84,6 +85,17 @@ internal class MainViewModel : BaseViewModel
             OnPropertyChanged();
             StartCommand.RaiseCanExecuteChanged();
             BrowseCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    public string? SearchText
+    {
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            OnPropertyChanged();
+            FilterHands();
         }
     }
 
@@ -164,11 +176,23 @@ internal class MainViewModel : BaseViewModel
     {
         FilteredPokerHands.Clear();
 
-        var filteredPokerHands = PokerHands.Where(pokerHand => pokerHand.TableName == SelectedTable);
+        IEnumerable<PokerHand> query = PokerHands;
 
-        foreach (var pokerHand in filteredPokerHands)
+        if (!string.IsNullOrWhiteSpace(SelectedTable))
         {
-            FilteredPokerHands.Add(pokerHand);
+            query = query.Where(x => x.TableName == SelectedTable);
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            var search = SearchText.Trim();
+
+            query = query.Where(x => x.HandID.ToString().Contains(search));
+        }
+
+        foreach (var hand in query.ToList())
+        {
+            FilteredPokerHands.Add(hand);
         }
     }
 
